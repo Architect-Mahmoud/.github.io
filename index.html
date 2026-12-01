@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahmoud Abdelhamid — Photography Portfolio</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!--
+    ==========================================================================
+    DESIGN TOKENS & CUSTOM EDITORIAL STYLES
+    Edit the :root variables below to customize your entire color palette.
+    ==========================================================================
+  -->
+  <style>
+    :root {
+      --bg-primary: #F6F5F2;      /* Warm off-white / stone background */
+      --bg-surface: #EFECE6;      /* Subtle surface for placeholders & pills */
+      --border-subtle: #E5E2DC;   /* Crisp subtle architectural borders */
+      --text-primary: #1C1B1A;    /* Deep charcoal primary text */
+      --text-secondary: #6E6A65;  /* Muted warm gray secondary text */
+      --accent-sand: #8C7A6B;     /* Subtle earthy sand / taupe accent */
+      --lightbox-bg: rgba(24, 23, 22, 0.96); /* Distraction-free dark backdrop */
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle editorial fade-in for view transitions */
+    @keyframes editorialFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: editorialFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Image hover refinement: gentle scale inside overflow-hidden frame */
+    .photo-frame {
+      background-color: var(--bg-surface);
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    .photo-frame img {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      will-change: transform;
+    }
+
+    .group:hover .photo-frame img {
+      transform: scale(1.02);
+    }
+
+    /* Navigation link underline indicator */
+    .nav-link {
+      position: relative;
+      color: var(--text-secondary);
+      transition: color 0.25s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--text-primary);
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 1px;
+      background-color: var(--accent-sand);
+    }
+
+    /* Filter pill styling */
+    .filter-pill {
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      background-color: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent-sand);
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background-color: var(--text-primary);
+      border-color: var(--text-primary);
+      color: var(--bg-primary);
+    }
+
+    /* Lightbox transitions */
+    #lightbox {
+      background-color: var(--lightbox-bg);
+      transition: opacity 0.25s ease;
+    }
+
+    #lightbox.hidden-lightbox {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #lightbox.visible-lightbox {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* =========================================================================
+       FLEXIBLE JUSTIFIED ROW LAYOUT (Preserves natural image aspect ratios)
+       - Portrait rows render tall; landscape rows render wide.
+       - Mixed portrait + landscape photos in the same row share exact height.
+       - Zero cropping.
+       ========================================================================= */
+    .series-sequence {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .photo-row {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 0.85rem;
+      width: 100%;
+    }
+
+    .photo-row figure {
+      flex: 1 1 0%;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .photo-row .photo-frame {
+      width: 100%;
+    }
+
+    .photo-row .photo-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Single portrait photo: gently centered so it doesn't overwhelm the viewport */
+    .photo-row.row-single figure.is-portrait {
+      flex: 0 1 620px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Mobile responsiveness */
+    @media (max-width: 640px) {
+      .series-sequence {
+        gap: 1.5rem;
+      }
+
+      .photo-row {
+        gap: 0.5rem;
+      }
+
+      /* Rows with 4+ photos wrap cleanly into a 2-column grid on small phones */
+      .photo-row.row-many {
+        flex-wrap: wrap;
+      }
+
+      .photo-row.row-many figure {
+        flex: 1 1 calc(50% - 0.5rem) !important;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-[#E5E2DC] selection:text-[#1C1B1A]">
+
+  <!-- =========================================================================
+       MINIMAL TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="sticky top-0 z-30 border-b" style="background-color: rgba(246, 245, 242, 0.92); backdrop-filter: blur(8px); border-color: var(--border-subtle);">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Left: Photographer Name (returns to Series Home) -->
+      <button
+        id="brand-home-btn"
+        type="button"
+        class="text-left text-sm sm:text-base font-normal tracking-wide uppercase transition-opacity hover:opacity-70 focus:outline-none"
+        style="color: var(--text-primary); letter-spacing: 0.08em;"
+        aria-label="Return to Series Home"
+      >
+        Mahmoud Abdelhamid
+      </button>
+
+      <!-- Right: Clean Navigation Links -->
+      <nav aria-label="Primary Navigation" class="flex items-center gap-5 sm:gap-8 text-xs sm:text-sm tracking-wide">
+        <button type="button" data-nav="series" class="nav-link active py-1 focus:outline-none">Series</button>
+        <button type="button" data-nav="index" class="nav-link py-1 focus:outline-none">Index</button>
+        <button type="button" data-nav="about" class="nav-link py-1 focus:outline-none">About</button>
+        <button type="button" data-nav="contact" class="nav-link py-1 focus:outline-none">Contact</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN DYNAMIC CONTENT CONTAINER
+       Views (Series, Series Detail, Index, About, Contact) render here.
+       ========================================================================= -->
+  <main id="app-root" class="flex-grow max-w-6xl w-full mx-auto px-5 sm:px-8 py-12 sm:py-20">
+    <!-- Rendered dynamically by JavaScript -->
+  </main>
+
+  <!-- =========================================================================
+       MINIMAL FOOTER
+       ========================================================================= -->
+  <footer class="border-t mt-auto" style="border-color: var(--border-subtle);">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs" style="color: var(--text-secondary);">
+      <p>&copy; <span id="current-year"></span> Mahmoud Abdelhamid. All rights reserved.</p>
+      <p class="tracking-wide">Selected Photographic Works</p>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       FULL-SCREEN DISTRACTION-FREE LIGHTBOX VIEWER
+       ========================================================================= -->
+  <div
+    id="lightbox"
+    class="fixed inset-0 z-50 hidden-lightbox flex flex-col justify-between p-4 sm:p-8"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Photograph viewer"
+  >
+    <!-- Top bar: Counter & Close -->
+    <div class="flex items-center justify-between text-xs tracking-widest uppercase text-[#CFCBC4]">
+      <span id="lightbox-counter">01 / 01</span>
+      <button
+        id="lightbox-close"
+        type="button"
+        class="px-3 py-2 rounded text-[#F6F5F2] hover:text-[#8C7A6B] transition-colors focus:outline-none"
+        aria-label="Close lightbox"
+      >
+        Close &times;
+      </button>
+    </div>
+
+    <!-- Center: Image + Prev/Next Controls -->
+    <div class="relative flex-grow flex items-center justify-center my-4 min-h-0">
+      <!-- Previous Button -->
+      <button
+        id="lightbox-prev"
+        type="button"
+        class="hidden sm:flex items-center justify-center w-11 h-11 rounded-full text-[#F6F5F2] hover:bg-white/10 transition-colors focus:outline-none mr-4 shrink-0"
+        aria-label="Previous photograph"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+      </button>
+
+      <!-- Active Photograph -->
+      <div class="max-h-full max-w-full flex items-center justify-center overflow-hidden">
+        <img
+          id="lightbox-img"
+          src=""
+          alt=""
+          class="max-h-[75vh] max-w-[90vw] sm:max-w-[78vw] object-contain rounded-sm shadow-2xl select-none"
+        />
+      </div>
+
+      <!-- Next Button -->
+      <button
+        id="lightbox-next"
+        type="button"
+        class="hidden sm:flex items-center justify-center w-11 h-11 rounded-full text-[#F6F5F2] hover:bg-white/10 transition-colors focus:outline-none ml-4 shrink-0"
+        aria-label="Next photograph"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom bar: Caption, Metadata, and Mobile Prev/Next -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t border-white/10 pt-4">
+      <div>
+        <p id="lightbox-title" class="text-sm text-[#F6F5F2] font-normal tracking-wide"></p>
+        <p id="lightbox-meta" class="text-xs text-[#A39E96] mt-1 tracking-wide"></p>
+      </div>
+
+      <!-- Mobile Touch Navigation -->
+      <div class="flex sm:hidden items-center gap-3 self-end">
+        <button
+          id="lightbox-prev-mobile"
+          type="button"
+          class="px-4 py-2 text-xs uppercase tracking-wider border border-white/20 rounded text-[#F6F5F2]"
+        >
+          Prev
+        </button>
+        <button
+          id="lightbox-next-mobile"
+          type="button"
+          class="px-4 py-2 text-xs uppercase tracking-wider border border-white/20 rounded text-[#F6F5F2]"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PORTFOLIO DATA & APPLICATION LOGIC
+       ========================================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. EASY-TO-EDIT PORTFOLIO DATA
+     * =========================================================================
+     * To add your own photographs:
+     * - Place your image files in an `images/` folder next to this `index.html`.
+     * - Replace the `src` URLs below with your local paths (e.g., 'images/dawn-01.jpg').
+     * - Flexible Row Grouping inside each series `photos` list:
+     *     { ... }                       -> 1 photo (natural full width; portraits auto-center)
+     *     [ { ... }, { ... } ]          -> 2 photos aligned to the exact same height
+     *     [ { ... }, { ... }, { ... } ] -> 3 photos aligned to the exact same height
+     *     [ ... 4, 5, or more ... ]     -> Automatically scaled by each photo's real size
+     * - Portrait, square, and landscape images are never cropped.
+     */
+    const PHOTOGRAPHER_INFO = {
+      name: 'Mahmoud Abdelhamid',
+      location: 'Cairo, Egypt',
+      email: 'hello@mahmoudabdelhamid.com',
+      instagramHandle: '@mahmoud.frames',
+      instagramUrl: 'https://instagram.com/',
+      bioParagraphs: [
+        'Independent photographer focused on architectural form, quiet urban geometry, and the shifting light of early morning across Cairo and the surrounding desert.',
+        'Working primarily in long-form visual series, my practice looks for stillness inside dense spaces—framing limestone facades, oblique shadows, and understated human presence.'
+      ],
+      focusAreas: [
+        'Architectural & Urban Geometry',
+        'Documentary Street Series',
+        'Desert & Minimalist Landscapes',
+        'Editorial & Print Commissions'
+      ],
+      selectedNotes: [
+        { year: '2026', detail: 'Selected Series — Roseeta City (Personal Monograph)' },
+        { year: '2025', detail: 'Group Exhibition — Contemporary Light, Cairo' },
+        { year: '2024', detail: 'Shortlisted — Regional Street Photography Open Call' }
+      ]
+    };
+
+    const PORTFOLIO_SERIES = [
+      {
+        id: 'rosetta-city',
+        number: '01',
+        title: 'Roseeta City',
+        year: '2026',
+        category: 'Architecture',
+        cover: 'rosetta_city/IMG_20261113_122608.jpg',
+        statement: 'A quiet study of early morning light cutting across limestone facades, stairwells, and modernist angles before the city wakes.',
+        photos: [
+          [
+            {
+              id: 'rc-1',
+              src: 'rosetta_city/IMG_20261113_120532.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-2',
+              src: 'rosetta_city/IMG_20261113_120656.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            },
+            {
+              id: 'rc-3',
+              src: 'rosetta_city/IMG_20261113_115818.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/8 · 1/640s'
+            }
+          ],
+          [
+            {
+              id: 'rc-4',
+              src: 'rosetta_city/IMG_20261113_122625.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-5',
+              src: 'rosetta_city/IMG_20261113_122631.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            },
+            {
+              id: 'rc-6',
+              src: 'rosetta_city/IMG_20261113_122438.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/8 · 1/640s'
+            }
+          ],
+          [
+            {
+              id: 'rc-7',
+              src: 'rosetta_city/IMG_20261113_122353.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-8',
+              src: 'rosetta_city/IMG_20261113_122433.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            },
+            {
+              id: 'rc-9',
+              src: 'rosetta_city/IMG_20261113_122608.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/8 · 1/640s'
+            }
+          ],
+          [
+            {
+              id: 'rc-10',
+              src: 'rosetta_city/IMG_20261113_152934.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-11',
+              src: 'rosetta_city/IMG_20261113_155934.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            },
+            {
+              id: 'rc-12',
+              src: 'rosetta_city/IMG_20261113_160415.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/8 · 1/640s'
+            }
+          ],
+          [
+            {
+              id: 'rc-13',
+              src: 'rosetta_city/IMG_20261113_123815.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-14',
+              src: 'rosetta_city/IMG_20261113_123940.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            },
+            {
+              id: 'rc-15',
+              src: 'rosetta_city/IMG_20261113_123945.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/8 · 1/640s'
+            }
+          ],
+          [
+            {
+              id: 'rc-16',
+              src: 'rosetta_city/IMG_20261113_130035.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-17',
+              src: 'rosetta_city/IMG_20261113_130023.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            }
+          ],
+          [
+            {
+              id: 'rc-18',
+              src: 'rosetta_city/IMG_20261113_131304.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-19',
+              src: 'rosetta_city/IMG_20261113_130851.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            },
+            {
+              id: 'rc-20',
+              src: 'rosetta_city/IMG_20261113_131512.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            }
+          ],
+          [
+            {
+              id: 'rc-21',
+              src: 'rosetta_city/IMG_20261113_132449.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-22',
+              src: 'rosetta_city/IMG_20261113_132548.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            }
+          ],
+          [
+            {
+              id: 'rc-23',
+              src: 'rosetta_city/IMG_20261113_133948.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-24',
+              src: 'rosetta_city/IMG_20261113_134114.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            },
+            {
+              id: 'rc-25',
+              src: 'rosetta_city/IMG_20261113_133853.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            }
+          ],
+          [
+            {
+              id: 'rc-26',
+              src: 'rosetta_city/IMG_20261113_135432.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-27',
+              src: 'rosetta_city/IMG_20261113_135908.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            },
+            {
+              id: 'rc-28',
+              src: 'rosetta_city/IMG_20261113_135838.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            }
+          ],
+          [
+            {
+              id: 'rc-29',
+              src: 'rosetta_city/IMG_20261113_135851.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-30',
+              src: 'rosetta_city/IMG_20261113_140203.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            }
+          ],
+          [
+            {
+              id: 'rc-31',
+              src: 'rosetta_city/IMG_20261113_140354.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-32',
+              src: 'rosetta_city/IMG_20261113_141333.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            },
+            {
+              id: 'rc-33',
+              src: 'rosetta_city/IMG_20261113_140332.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            }
+          ],
+          [
+            {
+              id: 'rc-34',
+              src: 'rosetta_city/IMG_20261113_141649.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s'
+            },
+            {
+              id: 'rc-35',
+              src: 'rosetta_city/IMG_20261113_142639.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            },
+            {
+              id: 'rc-36',
+              src: 'rosetta_city/IMG_20261113_142906.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s'
+            }
+          ],
+        ]
+      },
+      {
+        id: 'cairo-streets',
+        number: '02',
+        title: 'Cairo Quiet Hours',
+        year: '2025',
+        category: 'Streets',
+        cover: 'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1400&q=85',
+        statement: 'Fleeting stillness between midday heat and late afternoon movement along historic alleys and riverbanks.',
+        photos: [
+          {
+            id: 'cs-1',
+            src: 'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1600&h=1050&q=85',
+            title: 'Afternoon Haze',
+            location: 'Historic Cairo',
+            meta: '35mm · f/5.6 · 1/1000s'
+          },
+          [
+            {
+              id: 'cs-2',
+              src: 'https://images.unsplash.com/photo-1553913861-c0fddf2619ee?auto=format&fit=crop&w=900&h=1200&q=85',
+              title: 'Sandstone Passage',
+              location: 'Al-Muizz',
+              meta: '28mm · f/4 · 1/320s'
+            },
+            {
+              id: 'cs-3',
+              src: 'https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=1350&h=900&q=85',
+              title: 'Riverbank Drift',
+              location: 'Nile Corniche',
+              meta: '50mm · f/5.6 · 1/640s'
+            }
+          ]
+        ]
+      },
+      {
+        id: 'desert-horizons',
+        number: '03',
+        title: 'Desert Horizons',
+        year: '2025',
+        category: 'Landscape',
+        cover: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1400&q=85',
+        statement: 'Minimalist forms shaped by wind and late sun across open dunes and limestone plateaus.',
+        photos: [
+          {
+            id: 'dh-1',
+            src: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1600&h=1000&q=85',
+            title: 'Dune Ridge I',
+            location: 'Fayoum',
+            meta: '50mm · f/8 · 1/800s'
+          },
+          [
+            {
+              id: 'dh-2',
+              src: 'https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?auto=format&fit=crop&w=1200&h=800&q=85',
+              title: 'Warm Slope',
+              location: 'Western Desert',
+              meta: '35mm · f/8 · 1/640s'
+            },
+            {
+              id: 'dh-3',
+              src: 'https://images.unsplash.com/photo-1547234935-80c7145ec969?auto=format&fit=crop&w=1200&h=800&q=85',
+              title: 'Last Light',
+              location: 'White Desert',
+              meta: '28mm · f/5.6 · 1/400s'
+            }
+          ]
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. APPLICATION STATE & HELPERS
+     * =========================================================================
+     */
+    const ALL_PHOTOS = PORTFOLIO_SERIES.flatMap((series) =>
+      series.photos.flat().map((photo) => ({
+        ...photo,
+        category: series.category,
+        seriesId: series.id,
+        seriesTitle: series.title
+      }))
+    );
+
+    const state = {
+      view: 'series',          // 'series' | 'series-detail' | 'index' | 'about' | 'contact'
+      activeSeriesId: null,
+      indexFilter: 'All',
+      lightbox: {
+        isOpen: false,
+        items: [],
+        currentIndex: 0
+      }
+    };
+
+    const appRoot = document.getElementById('app-root');
+
+    function getFallbackUrl(label) {
+      const safeText = encodeURIComponent(label || 'Photograph');
+      return `https://placehold.co/1200x800/EFECE6/6E6A65?text=${safeText}`;
+    }
+
+    function updateNavState() {
+      const activeTab = state.view === 'series-detail' ? 'series' : state.view;
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === activeTab);
+      });
+    }
+
+    /**
+     * Central view router.
+     */
+    function render() {
+      try {
+        updateNavState();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+
+        if (state.view === 'series') {
+          renderSeriesHome();
+        } else if (state.view === 'series-detail') {
+          renderSeriesDetail(state.activeSeriesId);
+        } else if (state.view === 'index') {
+          renderIndexView();
+        } else if (state.view === 'about') {
+          renderAboutView();
+        } else if (state.view === 'contact') {
+          renderContactView();
+        }
+      } catch (err) {
+        console.error('Render error:', err);
+        appRoot.innerHTML = `
+          <div class="py-20 text-center text-sm" style="color: var(--text-secondary);">
+            Unable to display this view. Please refresh the page.
+          </div>
+        `;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. VIEW RENDERERS
+     * =========================================================================
+     */
+
+    /* --- A. SERIES HOME VIEW --- */
+    function renderSeriesHome() {
+      const seriesCardsHtml = PORTFOLIO_SERIES.map((series) => `
+        <article
+          class="group cursor-pointer grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-end pb-14 mb-14 border-b last:border-b-0 last:pb-0 last:mb-0"
+          style="border-color: var(--border-subtle);"
+          data-open-series="${series.id}"
+        >
+          <div class="md:col-span-8">
+            <div class="photo-frame aspect-[16/10] w-full">
+              <img
+                src="${series.cover}"
+                alt="${series.title}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='${getFallbackUrl(series.title)}';"
+                class="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div class="md:col-span-4 flex flex-col justify-between">
+            <div>
+              <p class="text-xs tracking-widest uppercase mb-2" style="color: var(--accent-sand);">
+                ${series.number} &middot; ${series.year} &middot; ${series.category}
+              </p>
+              <h2 class="text-xl sm:text-2xl font-light tracking-tight mb-3 transition-opacity group-hover:opacity-70" style="color: var(--text-primary);">
+                ${series.title}
+              </h2>
+              <p class="text-sm font-light leading-relaxed mb-6" style="color: var(--text-secondary);">
+                ${series.statement}
+              </p>
+            </div>
+            <div class="flex items-center justify-between text-xs uppercase tracking-widest pt-4 border-t" style="border-color: var(--border-subtle); color: var(--text-primary);">
+              <span>View Series (${series.photos.flat().length})</span>
+              <span class="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      appRoot.innerHTML = `
+        <section class="fade-in">
+          <div class="max-w-2xl pb-12 mb-12 border-b" style="border-color: var(--border-subtle);">
+            <p class="text-xs uppercase tracking-widest mb-3" style="color: var(--accent-sand);">
+              Selected Series
+            </p>
+            <h1 class="text-2xl sm:text-3xl font-light tracking-tight leading-snug" style="color: var(--text-primary);">
+              Quiet studies of architecture, street geometry, and shifting natural light.
+            </h1>
+          </div>
+
+          <div>
+            ${seriesCardsHtml}
+          </div>
+        </section>
+      `;
+
+      appRoot.querySelectorAll('[data-open-series]').forEach((card) => {
+        card.addEventListener('click', () => {
+          state.activeSeriesId = card.getAttribute('data-open-series');
+          state.view = 'series-detail';
+          render();
+        });
+      });
+    }
+
+    /* --- B. SERIES DETAIL VIEW (Justified Natural-Ratio Rows) --- */
+    function renderSeriesDetail(seriesId) {
+      const series = PORTFOLIO_SERIES.find((s) => s.id === seriesId);
+      if (!series) {
+        state.view = 'series';
+        render();
+        return;
+      }
+
+      // Flatten all grouped photos in order so the Lightbox steps seamlessly through the series
+      const flatPhotos = series.photos.flat();
+      let runningIndex = 0;
+
+      // Render each entry as a justified row that adapts to each image's real aspect ratio
+      const sequenceHtml = series.photos
+        .map((entry) => {
+          const group = Array.isArray(entry) ? entry : [entry];
+          const count = group.length;
+          const rowClass =
+            count === 1 ? 'row-single' : count >= 4 ? 'row-many' : 'row-justified';
+
+          const figuresHtml = group
+            .map((photo) => buildSeriesPhotoFigure(photo, runningIndex++))
+            .join('');
+
+          return `
+            <div class="photo-row ${rowClass}">
+              ${figuresHtml}
+            </div>
+          `;
+        })
+        .join('');
+
+      appRoot.innerHTML = `
+        <section class="fade-in">
+          <!-- Back to Series -->
+          <button
+            id="back-to-series"
+            type="button"
+            class="inline-flex items-center gap-2 text-xs uppercase tracking-widest mb-10 transition-colors hover:opacity-70 focus:outline-none"
+            style="color: var(--text-secondary);"
+          >
+            <span>&larr;</span>
+            <span>All Series</span>
+          </button>
+
+          <!-- Series Header & Editorial Statement -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 pb-12 mb-12 border-b" style="border-color: var(--border-subtle);">
+            <div class="md:col-span-5">
+              <p class="text-xs tracking-widest uppercase mb-2" style="color: var(--accent-sand);">
+                Series ${series.number} &middot; ${series.year}
+              </p>
+              <h1 class="text-2xl sm:text-3xl font-light tracking-tight" style="color: var(--text-primary);">
+                ${series.title}
+              </h1>
+            </div>
+            <div class="md:col-span-7 flex items-end">
+              <p class="text-sm sm:text-base leading-relaxed font-light" style="color: var(--text-secondary);">
+                ${series.statement}
+              </p>
+            </div>
+          </div>
+
+          <!-- Editorial Photo Sequence (auto-sized justified rows) -->
+          <div class="series-sequence">
+            ${sequenceHtml}
+          </div>
+        </section>
+      `;
+
+      // Measure natural image dimensions so every photo in a row shares exact height
+      initJustifiedRows(appRoot);
+
+      document.getElementById('back-to-series').addEventListener('click', () => {
+        state.view = 'series';
+        state.activeSeriesId = null;
+        render();
+      });
+
+      // Bind lightbox triggers using the flattened series photo list
+      appRoot.querySelectorAll('[data-lightbox-index]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const idx = parseInt(el.getAttribute('data-lightbox-index'), 10);
+          openLightbox(flatPhotos, idx);
+        });
+      });
+    }
+
+    function buildSeriesPhotoFigure(photo, index) {
+      return `
+        <figure class="group cursor-zoom-in" data-lightbox-index="${index}">
+          <div class="photo-frame">
+            <img
+              src="${photo.src}"
+              alt="${photo.title}"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='${getFallbackUrl(photo.title)}';"
+            />
+          </div>
+          <figcaption class="mt-2 flex items-baseline justify-between gap-2 text-xs" style="color: var(--text-secondary);">
+            <span class="truncate">${photo.title}</span>
+            <span class="opacity-80 shrink-0">${photo.location}</span>
+          </figcaption>
+        </figure>
+      `;
+    }
+
+    /**
+     * Reads each image's natural aspect ratio (width / height) once loaded and
+     * sets its flex weight so every image in a row shares the exact same height
+     * without cropping.
+     */
+    function initJustifiedRows(container) {
+      container.querySelectorAll('.photo-row figure').forEach((figure) => {
+        const img = figure.querySelector('img');
+        const row = figure.closest('.photo-row');
+        if (!img || !row) return;
+
+        const applyRatio = () => {
+          if (!img.naturalWidth || !img.naturalHeight) return;
+          const ratio = img.naturalWidth / img.naturalHeight;
+
+          if (row.classList.contains('row-single')) {
+            if (ratio < 0.95) {
+              figure.classList.add('is-portrait');
+            }
+          } else {
+            figure.style.flex = `${ratio.toFixed(4)} 1 0%`;
+          }
+        };
+
+        if (img.complete && img.naturalWidth > 0) {
+          applyRatio();
+        } else {
+          img.addEventListener('load', applyRatio, { once: true });
+        }
+      });
+    }
+
+    /* --- C. INDEX VIEW (All Photos + Category Filter Pills) --- */
+    function renderIndexView() {
+      const categories = ['All', 'Architecture', 'Streets', 'Landscape'];
+      const filteredPhotos =
+        state.indexFilter === 'All'
+          ? ALL_PHOTOS
+          : ALL_PHOTOS.filter((p) => p.category === state.indexFilter);
+
+      const pillsHtml = categories.map((cat) => `
+        <button
+          type="button"
+          data-filter="${cat}"
+          class="filter-pill ${state.indexFilter === cat ? 'active' : ''} px-4 py-1.5 rounded-full text-xs tracking-wide focus:outline-none"
+        >
+          ${cat}
+        </button>
+      `).join('');
+
+      const gridHtml = filteredPhotos.map((photo, idx) => `
+        <figure class="group cursor-zoom-in" data-index-lightbox="${idx}">
+          <div class="photo-frame aspect-[4/3] w-full">
+            <img
+              src="${photo.src}"
+              alt="${photo.title}"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='${getFallbackUrl(photo.title)}';"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <figcaption class="mt-2.5 flex items-baseline justify-between gap-2 text-xs" style="color: var(--text-secondary);">
+            <span class="truncate" style="color: var(--text-primary);">${photo.title}</span>
+            <span class="shrink-0 opacity-75">${photo.category}</span>
+          </figcaption>
+        </figure>
+      `).join('');
+
+      appRoot.innerHTML = `
+        <section class="fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 mb-10 border-b" style="border-color: var(--border-subtle);">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-light tracking-tight" style="color: var(--text-primary);">Index</h1>
+              <p class="text-xs mt-1 tracking-wide" style="color: var(--text-secondary);">
+                ${filteredPhotos.length} selected photograph${filteredPhotos.length === 1 ? '' : 's'}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter photographs by category">
+              ${pillsHtml}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+            ${gridHtml}
+          </div>
+        </section>
+      `;
+
+      // Filter pill events
+      appRoot.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.indexFilter = btn.getAttribute('data-filter');
+          renderIndexView();
+        });
+      });
+
+      // Lightbox events
+      appRoot.querySelectorAll('[data-index-lightbox]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const idx = parseInt(el.getAttribute('data-index-lightbox'), 10);
+          openLightbox(filteredPhotos, idx);
+        });
+      });
+    }
+
+    /* --- D. ABOUT VIEW --- */
+    function renderAboutView() {
+      const bioHtml = PHOTOGRAPHER_INFO.bioParagraphs
+        .map((p) => `<p class="text-sm sm:text-base leading-relaxed font-light mb-5" style="color: var(--text-primary);">${p}</p>`)
+        .join('');
+
+      const focusHtml = PHOTOGRAPHER_INFO.focusAreas
+        .map((area) => `<li class="py-2 border-b text-sm font-light" style="border-color: var(--border-subtle); color: var(--text-secondary);">${area}</li>`)
+        .join('');
+
+      const notesHtml = PHOTOGRAPHER_INFO.selectedNotes
+        .map((item) => `
+          <li class="flex items-baseline gap-6 py-2.5 border-b text-sm font-light" style="border-color: var(--border-subtle);">
+            <span class="text-xs tracking-widest shrink-0" style="color: var(--accent-sand);">${item.year}</span>
+            <span style="color: var(--text-secondary);">${item.detail}</span>
+          </li>
+        `)
+        .join('');
+
+      appRoot.innerHTML = `
+        <section class="fade-in max-w-4xl">
+          <p class="text-xs uppercase tracking-widest mb-3" style="color: var(--accent-sand);">About</p>
+          <h1 class="text-2xl sm:text-3xl font-light tracking-tight mb-12" style="color: var(--text-primary);">
+            ${PHOTOGRAPHER_INFO.name}
+          </h1>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-14">
+            <div class="md:col-span-7">
+              ${bioHtml}
+              <p class="text-xs uppercase tracking-widest mt-8" style="color: var(--text-secondary);">
+                Based in ${PHOTOGRAPHER_INFO.location}
+              </p>
+            </div>
+
+            <div class="md:col-span-5 space-y-10">
+              <div>
+                <h2 class="text-xs uppercase tracking-widest mb-4" style="color: var(--accent-sand);">Focus Areas</h2>
+                <ul class="list-none p-0 m-0">${focusHtml}</ul>
+              </div>
+              <div>
+                <h2 class="text-xs uppercase tracking-widest mb-4" style="color: var(--accent-sand);">Selected Notes</h2>
+                <ul class="list-none p-0 m-0">${notesHtml}</ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- E. CONTACT VIEW --- */
+    function renderContactView() {
+      appRoot.innerHTML = `
+        <section class="fade-in max-w-2xl">
+          <p class="text-xs uppercase tracking-widest mb-3" style="color: var(--accent-sand);">Contact</p>
+          <h1 class="text-2xl sm:text-3xl font-light tracking-tight mb-6" style="color: var(--text-primary);">
+            Inquiries, commissions &amp; prints.
+          </h1>
+          <p class="text-sm sm:text-base font-light leading-relaxed mb-12" style="color: var(--text-secondary);">
+            Available for editorial assignments, architectural documentation, and fine art print inquiries.
+          </p>
+
+          <div class="space-y-6 border-t pt-8" style="border-color: var(--border-subtle);">
+            <!-- Copyable Email Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b" style="border-color: var(--border-subtle);">
+              <div>
+                <span class="block text-xs uppercase tracking-widest mb-1" style="color: var(--text-secondary);">Email</span>
+                <a href="mailto:${PHOTOGRAPHER_INFO.email}" class="text-base sm:text-lg font-light hover:opacity-70 transition-opacity" style="color: var(--text-primary);">
+                  ${PHOTOGRAPHER_INFO.email}
+                </a>
+              </div>
+              <button
+                id="copy-email-btn"
+                type="button"
+                class="self-start sm:self-center px-4 py-2 text-xs uppercase tracking-widest rounded border transition-colors focus:outline-none"
+                style="border-color: var(--border-subtle); color: var(--text-primary);"
+              >
+                Copy Email
+              </button>
+            </div>
+
+            <!-- Instagram Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b" style="border-color: var(--border-subtle);">
+              <div>
+                <span class="block text-xs uppercase tracking-widest mb-1" style="color: var(--text-secondary);">Instagram</span>
+                <a
+                  href="${PHOTOGRAPHER_INFO.instagramUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-base sm:text-lg font-light hover:opacity-70 transition-opacity"
+                  style="color: var(--text-primary);"
+                >
+                  ${PHOTOGRAPHER_INFO.instagramHandle} &nearr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      // Copy email using document.execCommand('copy') for broad iframe/static compatibility
+      const copyBtn = document.getElementById('copy-email-btn');
+      copyBtn.addEventListener('click', () => {
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = PHOTOGRAPHER_INFO.email;
+          tempInput.setAttribute('readonly', '');
+          tempInput.style.position = 'absolute';
+          tempInput.style.left = '-9999px';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+
+          copyBtn.textContent = 'Copied';
+          copyBtn.style.borderColor = 'var(--accent-sand)';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy Email';
+            copyBtn.style.borderColor = 'var(--border-subtle)';
+          }, 2000);
+        } catch (err) {
+          copyBtn.textContent = 'Select & Copy';
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 4. LIGHTBOX VIEWER LOGIC
+     * =========================================================================
+     */
+    const lightboxEl = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxMeta = document.getElementById('lightbox-meta');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+
+    function openLightbox(items, startIndex) {
+      state.lightbox.items = items;
+      state.lightbox.currentIndex = startIndex;
+      state.lightbox.isOpen = true;
+      updateLightboxContent();
+      lightboxEl.classList.remove('hidden-lightbox');
+      lightboxEl.classList.add('visible-lightbox');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      state.lightbox.isOpen = false;
+      lightboxEl.classList.remove('visible-lightbox');
+      lightboxEl.classList.add('hidden-lightbox');
+      document.body.style.overflow = '';
+    }
+
+    function navigateLightbox(direction) {
+      const total = state.lightbox.items.length;
+      if (total <= 1) return;
+      state.lightbox.currentIndex = (state.lightbox.currentIndex + direction + total) % total;
+      updateLightboxContent();
+    }
+
+    function updateLightboxContent() {
+      const item = state.lightbox.items[state.lightbox.currentIndex];
+      const total = state.lightbox.items.length;
+      const currentNum = String(state.lightbox.currentIndex + 1).padStart(2, '0');
+      const totalNum = String(total).padStart(2, '0');
+
+      lightboxImg.src = item.src;
+      lightboxImg.alt = item.title;
+      lightboxImg.onerror = () => {
+        lightboxImg.onerror = null;
+        lightboxImg.src = getFallbackUrl(item.title);
+      };
+      lightboxTitle.textContent = item.title;
+      lightboxMeta.textContent = [item.location, item.meta].filter(Boolean).join('  ·  ');
+      lightboxCounter.textContent = `${currentNum} / ${totalNum}`;
+    }
+
+    // Lightbox button listeners
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    document.getElementById('lightbox-prev').addEventListener('click', () => navigateLightbox(-1));
+    document.getElementById('lightbox-next').addEventListener('click', () => navigateLightbox(1));
+    document.getElementById('lightbox-prev-mobile').addEventListener('click', () => navigateLightbox(-1));
+    document.getElementById('lightbox-next-mobile').addEventListener('click', () => navigateLightbox(1));
+
+    // Close lightbox when clicking directly on the dark backdrop
+    lightboxEl.addEventListener('click', (e) => {
+      if (e.target === lightboxEl) closeLightbox();
+    });
+
+    // Keyboard navigation (Escape, ArrowLeft, ArrowRight)
+    document.addEventListener('keydown', (e) => {
+      if (!state.lightbox.isOpen) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') navigateLightbox(-1);
+      if (e.key === 'ArrowRight') navigateLightbox(1);
+    });
+
+    // Touch swipe support inside Lightbox
+    let touchStartX = 0;
+    lightboxEl.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    lightboxEl.addEventListener('touchend', (e) => {
+      const deltaX = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(deltaX) > 45) {
+        navigateLightbox(deltaX > 0 ? -1 : 1);
+      }
+    }, { passive: true });
+
+    /**
+     * =========================================================================
+     * 5. NAVIGATION & INITIALIZATION
+     * =========================================================================
+     */
+    document.getElementById('brand-home-btn').addEventListener('click', () => {
+      state.view = 'series';
+      state.activeSeriesId = null;
+      render();
+    });
+
+    document.querySelectorAll('[data-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.view = btn.getAttribute('data-nav');
+        state.activeSeriesId = null;
+        render();
+      });
+    });
+
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
