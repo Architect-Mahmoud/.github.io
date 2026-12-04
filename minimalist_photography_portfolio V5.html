@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahmoud Abdelhamid — Photography Portfolio</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!--
+    ==========================================================================
+    DESIGN TOKENS & CUSTOM EDITORIAL STYLES
+    Edit the :root variables below to customize your entire color palette.
+    ==========================================================================
+  -->
+  <style>
+    :root {
+      --bg-primary: #F6F5F2;      /* Warm off-white / stone background */
+      --bg-surface: #EFECE6;      /* Subtle surface for placeholders & pills */
+      --border-subtle: #E5E2DC;   /* Crisp subtle architectural borders */
+      --text-primary: #1C1B1A;    /* Deep charcoal primary text */
+      --text-secondary: #6E6A65;  /* Muted warm gray secondary text */
+      --accent-sand: #8C7A6B;     /* Subtle earthy sand / taupe accent */
+      --lightbox-bg: rgba(24, 23, 22, 0.96); /* Distraction-free dark backdrop */
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle editorial fade-in for view transitions */
+    @keyframes editorialFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: editorialFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Image hover refinement: gentle scale inside overflow-hidden frame */
+    .photo-frame {
+      background-color: var(--bg-surface);
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    .photo-frame img {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      will-change: transform;
+    }
+
+    .group:hover .photo-frame img {
+      transform: scale(1.02);
+    }
+
+    /* Navigation link underline indicator */
+    .nav-link {
+      position: relative;
+      color: var(--text-secondary);
+      transition: color 0.25s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--text-primary);
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 1px;
+      background-color: var(--accent-sand);
+    }
+
+    /* Filter pill styling */
+    .filter-pill {
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      background-color: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent-sand);
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background-color: var(--text-primary);
+      border-color: var(--text-primary);
+      color: var(--bg-primary);
+    }
+
+    /* Lightbox transitions */
+    #lightbox {
+      background-color: var(--lightbox-bg);
+      transition: opacity 0.25s ease;
+    }
+
+    #lightbox.hidden-lightbox {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #lightbox.visible-lightbox {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* =========================================================================
+       FLEXIBLE JUSTIFIED ROW LAYOUT (Preserves natural image aspect ratios)
+       - Portrait rows render tall; landscape rows render wide.
+       - Mixed portrait + landscape photos in the same row share exact height.
+       - Zero cropping.
+       ========================================================================= */
+    .series-sequence {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .photo-row {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 0.85rem;
+      width: 100%;
+    }
+
+    .photo-row figure {
+      flex: 1 1 0%;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .photo-row .photo-frame {
+      width: 100%;
+    }
+
+    .photo-row .photo-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Single portrait photo: gently centered so it doesn't overwhelm the viewport */
+    .photo-row.row-single figure.is-portrait {
+      flex: 0 1 620px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Mobile responsiveness */
+    @media (max-width: 640px) {
+      .series-sequence {
+        gap: 1.5rem;
+      }
+
+      .photo-row {
+        gap: 0.5rem;
+      }
+
+      /* Rows with 4+ photos wrap cleanly into a 2-column grid on small phones */
+      .photo-row.row-many {
+        flex-wrap: wrap;
+      }
+
+      .photo-row.row-many figure {
+        flex: 1 1 calc(50% - 0.5rem) !important;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-[#E5E2DC] selection:text-[#1C1B1A]">
+
+  <!-- =========================================================================
+       MINIMAL TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="sticky top-0 z-30 border-b" style="background-color: rgba(246, 245, 242, 0.92); backdrop-filter: blur(8px); border-color: var(--border-subtle);">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Left: Photographer Name (returns to Series Home) -->
+      <button
+        id="brand-home-btn"
+        type="button"
+        class="text-left text-sm sm:text-base font-normal tracking-wide uppercase transition-opacity hover:opacity-70 focus:outline-none"
+        style="color: var(--text-primary); letter-spacing: 0.08em;"
+        aria-label="Return to Series Home"
+      >
+        Mahmoud Abdelhamid
+      </button>
+
+      <!-- Right: Clean Navigation Links -->
+      <nav aria-label="Primary Navigation" class="flex items-center gap-5 sm:gap-8 text-xs sm:text-sm tracking-wide">
+        <button type="button" data-nav="series" class="nav-link active py-1 focus:outline-none">Series</button>
+        <button type="button" data-nav="index" class="nav-link py-1 focus:outline-none">Index</button>
+        <button type="button" data-nav="about" class="nav-link py-1 focus:outline-none">About</button>
+        <button type="button" data-nav="contact" class="nav-link py-1 focus:outline-none">Contact</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN DYNAMIC CONTENT CONTAINER
+       Views (Series, Series Detail, Index, About, Contact) render here.
+       ========================================================================= -->
+  <main id="app-root" class="flex-grow max-w-6xl w-full mx-auto px-5 sm:px-8 py-12 sm:py-20">
+    <!-- Rendered dynamically by JavaScript -->
+  </main>
+
+  <!-- =========================================================================
+       MINIMAL FOOTER
+       ========================================================================= -->
+  <footer class="border-t mt-auto" style="border-color: var(--border-subtle);">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs" style="color: var(--text-secondary);">
+      <p>&copy; <span id="current-year"></span> Mahmoud Abdelhamid. All rights reserved.</p>
+      <p class="tracking-wide">Selected Photographic Works</p>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       FULL-SCREEN DISTRACTION-FREE LIGHTBOX VIEWER
+       ========================================================================= -->
+  <div
+    id="lightbox"
+    class="fixed inset-0 z-50 hidden-lightbox flex flex-col justify-between p-4 sm:p-8"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Photograph viewer"
+  >
+    <!-- Top bar: Counter & Close -->
+    <div class="flex items-center justify-between text-xs tracking-widest uppercase text-[#CFCBC4]">
+      <span id="lightbox-counter">01 / 01</span>
+      <button
+        id="lightbox-close"
+        type="button"
+        class="px-3 py-2 rounded text-[#F6F5F2] hover:text-[#8C7A6B] transition-colors focus:outline-none"
+        aria-label="Close lightbox"
+      >
+        Close &times;
+      </button>
+    </div>
+
+    <!-- Center: Image + Prev/Next Controls -->
+    <div class="relative flex-grow flex items-center justify-center my-4 min-h-0">
+      <!-- Previous Button -->
+      <button
+        id="lightbox-prev"
+        type="button"
+        class="hidden sm:flex items-center justify-center w-11 h-11 rounded-full text-[#F6F5F2] hover:bg-white/10 transition-colors focus:outline-none mr-4 shrink-0"
+        aria-label="Previous photograph"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+      </button>
+
+      <!-- Active Photograph -->
+      <div class="max-h-full max-w-full flex items-center justify-center overflow-hidden">
+        <img
+          id="lightbox-img"
+          src=""
+          alt=""
+          class="max-h-[75vh] max-w-[90vw] sm:max-w-[78vw] object-contain rounded-sm shadow-2xl select-none"
+        />
+      </div>
+
+      <!-- Next Button -->
+      <button
+        id="lightbox-next"
+        type="button"
+        class="hidden sm:flex items-center justify-center w-11 h-11 rounded-full text-[#F6F5F2] hover:bg-white/10 transition-colors focus:outline-none ml-4 shrink-0"
+        aria-label="Next photograph"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom bar: Caption, Metadata, and Mobile Prev/Next -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t border-white/10 pt-4">
+      <div>
+        <p id="lightbox-title" class="text-sm text-[#F6F5F2] font-normal tracking-wide"></p>
+        <p id="lightbox-meta" class="text-xs text-[#A39E96] mt-1 tracking-wide"></p>
+      </div>
+
+      <!-- Mobile Touch Navigation -->
+      <div class="flex sm:hidden items-center gap-3 self-end">
+        <button
+          id="lightbox-prev-mobile"
+          type="button"
+          class="px-4 py-2 text-xs uppercase tracking-wider border border-white/20 rounded text-[#F6F5F2]"
+        >
+          Prev
+        </button>
+        <button
+          id="lightbox-next-mobile"
+          type="button"
+          class="px-4 py-2 text-xs uppercase tracking-wider border border-white/20 rounded text-[#F6F5F2]"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PORTFOLIO DATA & APPLICATION LOGIC
+       ========================================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. EASY-TO-EDIT PORTFOLIO DATA
+     * =========================================================================
+     * To add your own photographs:
+     * - Place your image files in an `images/` folder next to this `index.html`.
+     * - Replace the `src` URLs below with your local paths (e.g., 'images/dawn-01.jpg').
+     * - Flexible Row Grouping inside each series `photos` list:
+     *     { ... }                       -> 1 photo (natural full width; portraits auto-center)
+     *     [ { ... }, { ... } ]          -> 2 photos aligned to the exact same height
+     *     [ { ... }, { ... }, { ... } ] -> 3 photos aligned to the exact same height
+     *     [ ... 4, 5, or more ... ]     -> Automatically scaled by each photo's real size
+     * - Per-photo Index categories:
+     *     Add `category: 'Streets'` or `category: ['Architecture', 'Light']` to any
+     *     individual photo. If omitted, it automatically inherits its series category.
+     * - Portrait, square, and landscape images are never cropped.
+     */
+    const PHOTOGRAPHER_INFO = {
+      name: 'Mahmoud Abdelhamid',
+      location: 'Cairo, Egypt',
+      statement:
+        'Architect and photographer documenting quiet spatial rhythms, natural light, and the lived geometry of historic and everyday environments.',
+      bio: [
+        'Working primarily with natural light and unhurried observation, my photographic practice focuses on the quiet dialogue between architecture, atmosphere, and human presence.',
+        'Each series is sequenced as a visual study—moving from wide spatial contexts into tactile details of stone, timber, shadow, and water.'
+      ],
+      email: 'eng.mah.abdo.2017@gmail.com',
+      instagram: '@many_mahmoud_1',
+      instagramUrl: 'https://www.instagram.com/many_mahmoud_1/',
+      behanceUrl: 'https://www.behance.net/arch-mahmoud',
+      portraitSrc: 'photographer.jpg'
+    };
+
+    const PORTFOLIO_SERIES = [
+      {
+        id: 'rosetta_city',
+        number: '01',
+        title: 'Rosetta City',
+        year: '2026',
+        location: 'Rosetta, Egypt',
+        category: 'Architecture',
+        description:
+          'A quiet study of morning shadows, weathered plaster, and architectural thresholds before the city wakes.',
+        cover: 'rosetta_city_images/rc-cover.jpg',
+        photos: [
+          {
+            id: 'rc01',
+            src: 'rosetta_city_images/rc01.jpg',
+            title: 'First Light on Plaster',
+            location: '',
+            meta: '35mm · f/5.6 · 1/500s',
+            category: ['Urban', 'Waterfront']
+          },
+          [
+            {
+              id: 'rc02',
+              src: 'rosetta_city_images/rc02.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Waterfront']
+            },
+            {
+              id: 'rc03',
+              src: 'rosetta_city_images/rc03.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: ['Urban', 'Waterfront']
+            },
+            {
+              id: 'rc04',
+              src: 'rosetta_city_images/rc04.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/8 · 1/640s',
+              category: ['Urban', 'Waterfront']
+            }
+          ],
+          [
+            {
+              id: 'rc05',
+              src: 'rosetta_city_images/rc05.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'rc06',
+              src: 'rosetta_city_images/rc06.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'rc07',
+              src: 'rosetta_city_images/rc07.jpg',
+              title: 'Facade Detail I',
+              location: '',
+              meta: '50mm · f/8 · 1/640s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'rc08',
+              src: 'rosetta_city_images/rc08.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: 'Architecture'
+            },
+            {
+              id: 'rc09',
+              src: 'rosetta_city_images/rc09.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'rc10',
+              src: 'rosetta_city_images/rc10.jpg',
+              title: 'Facade Detail I',
+              location: '',
+              meta: '50mm · f/8 · 1/640s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'rc11',
+              src: 'rosetta_city_images/rc11.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: 'Architecture'
+            },
+            {
+              id: 'rc12',
+              src: 'rosetta_city_images/rc12.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: ['Architecture', 'Animals']
+            }
+          ],
+          [
+            {
+              id: 'rc13',
+              src: 'rosetta_city_images/rc13.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Interiors', 'Light']
+            },
+            {
+              id: 'rc14',
+              src: 'rosetta_city_images/rc14.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: ['Interiors', 'Light']
+            },
+            {
+              id: 'rc15',
+              src: 'rosetta_city_images/rc15.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: ['Interiors', 'Light']
+            }
+          ],
+          [
+            {
+              id: 'rc16',
+              src: 'rosetta_city_images/rc16.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Interiors', 'Light']
+            }
+          ],
+        ]
+      },
+      {
+        id: 'faiyum_city',
+        number: '02',
+        title: 'Faiyum City',
+        year: '2025',
+        location: 'Faiyum, Egypt',
+        category: 'Landscape',
+        description:
+          'Minimalist studies of wind-carved sand, lake edges, and open skies where color narrows to earth and blue.',
+        cover: 'faiyum_city_images/fc-cover.jpg',
+        photos: [
+          {
+            id: 'fc01',
+            src: 'faiyum_city_images/fc01.jpg',
+            title: '',
+            location: '',
+            meta: '50mm · f/8 · 1/800s',
+            category: 'Waterfront'
+          },
+          [
+            {
+              id: 'fc02',
+              src: 'faiyum_city_images/fc02.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/8 · 1/1000s',
+              category: 'Architecture'
+            },
+            {
+              id: 'fc03',
+              src: 'faiyum_city_images/fc03.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/5.6 · 1/640s',
+              category: 'Architecture'
+            },
+            {
+              id: 'fc04',
+              src: 'faiyum_city_images/fc04.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/5.6 · 1/640s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'fc05',
+              src: 'faiyum_city_images/fc05.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/8 · 1/1000s',
+              category: 'Architecture'
+            },
+            {
+              id: 'fc06',
+              src: 'faiyum_city_images/fc06.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/5.6 · 1/640s',
+              category: 'Architecture'
+            },
+            {
+              id: 'fc07',
+              src: 'faiyum_city_images/fc07.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/5.6 · 1/640s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'fc08',
+              src: 'faiyum_city_images/fc08.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/8 · 1/1000s',
+              category: 'Architecture'
+            },
+            {
+              id: 'fc09',
+              src: 'faiyum_city_images/fc09.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/5.6 · 1/640s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'fc10',
+              src: 'faiyum_city_images/fc10.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/8 · 1/1000s',
+              category: 'Architecture'
+            },
+            {
+              id: 'fc11',
+              src: 'faiyum_city_images/fc11.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/5.6 · 1/640s',
+              category: 'Architecture'
+            },
+            {
+              id: 'fc12',
+              src: 'faiyum_city_images/fc12.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/5.6 · 1/640s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'fc13',
+              src: 'faiyum_city_images/fc13.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/8 · 1/1000s',
+              category: 'Architecture'
+            },
+            {
+              id: 'fc14',
+              src: 'faiyum_city_images/fc14.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/5.6 · 1/640s',
+              category: 'Architecture'
+            },
+            {
+              id: 'fc15',
+              src: 'faiyum_city_images/fc15.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/5.6 · 1/640s',
+              category: ['Architecture', 'Animals']
+            }
+          ],
+          [
+            {
+              id: 'fc16',
+              src: 'faiyum_city_images/fc16.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/8 · 1/1000s',
+              category: ['Architecture', 'Animals']
+            }
+          ]
+        ]
+      },
+      {
+        id: 'zamalek_city',
+        number: '03',
+        title: 'El Zamalek',
+        year: '2026',
+        location: 'Cairo, Egypt',
+        category: 'Architecture',
+        description:
+          'A quiet study of morning shadows, weathered plaster, and architectural thresholds before the city wakes.',
+        cover: 'el_zamalek_images/zm-cover.jpg',
+        photos: [
+          [
+            {
+              id: 'zm01',
+              src: 'el_zamalek_images/zm01.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Waterfront']
+            },
+            {
+              id: 'zm02',
+              src: 'el_zamalek_images/zm02.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Waterfront']
+            },
+            {
+              id: 'zm03',
+              src: 'el_zamalek_images/zm03.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: ['Urban', 'Waterfront']
+            }
+          ],
+          [
+            {
+              id: 'zm04',
+              src: 'el_zamalek_images/zm04.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'zm05',
+              src: 'el_zamalek_images/zm05.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'zm05',
+              src: 'el_zamalek_images/zm05.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: 'Architecture'
+            },
+            {
+              id: 'zm06',
+              src: 'el_zamalek_images/zm06.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: 'Architecture'
+            },
+            {
+              id: 'zm08',
+              src: 'el_zamalek_images/zm08.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: 'Architecture'
+            }
+          ],
+        ]
+      },
+      {
+        id: 'gulf_of_suez',
+        number: '04',
+        title: 'Gulf of Suez',
+        year: '2026',
+        location: 'Suez, Egypt',
+        category: 'Architecture',
+        description:
+          'A quiet study of morning shadows, weathered plaster, and architectural thresholds before the city wakes.',
+        cover: 'gulf_of_suez_images/gs-cover.jpg',
+        photos: [
+          [
+            {
+              id: 'gs01',
+              src: 'gulf_of_suez_images/gs01.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Waterfront']
+            }
+          ],
+          [
+            {
+              id: 'gs02',
+              src: 'gulf_of_suez_images/gs02.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'gs03',
+              src: 'gulf_of_suez_images/gs03.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'gs04',
+              src: 'gulf_of_suez_images/gs04.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'gs05',
+              src: 'gulf_of_suez_images/gs05.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'gs06',
+              src: 'gulf_of_suez_images/gs06.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'gs07',
+              src: 'gulf_of_suez_images/gs07.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'gs08',
+              src: 'gulf_of_suez_images/gs08.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'gs09',
+              src: 'gulf_of_suez_images/gs09.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'gs10',
+              src: 'gulf_of_suez_images/gs10.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'gs11',
+              src: 'gulf_of_suez_images/gs11.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'gs12',
+              src: 'gulf_of_suez_images/gs12.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'gs13',
+              src: 'gulf_of_suez_images/gs13.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'gs14',
+              src: 'gulf_of_suez_images/gs14.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'gs15',
+              src: 'gulf_of_suez_images/gs15.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'gs16',
+              src: 'gulf_of_suez_images/gs16.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ]
+        ]
+      },
+      {
+        id: 'alexandria',
+        number: '05',
+        title: 'Alexandria',
+        year: '2026',
+        location: 'Alexandria, Egypt',
+        category: 'Architecture',
+        description:
+          'A quiet study of morning shadows, weathered plaster, and architectural thresholds before the city wakes.',
+        cover: 'alexandria_images/al-cover.jpg',
+        photos: [
+          [
+            {
+              id: 'al01',
+              src: 'alexandria_images/al01.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'al02',
+              src: 'alexandria_images/al02.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'al03',
+              src: 'alexandria_images/al03.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'al04',
+              src: 'alexandria_images/al04.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'al05',
+              src: 'alexandria_images/al05.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'al06',
+              src: 'alexandria_images/al06.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'al07',
+              src: 'alexandria_images/al07.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'al08',
+              src: 'alexandria_images/al08.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'al09',
+              src: 'alexandria_images/al09.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            }
+          ],
+          [
+            {
+              id: 'al10',
+              src: 'alexandria_images/al10.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'al11',
+              src: 'alexandria_images/al11.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'al12',
+              src: 'alexandria_images/al12.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            }
+          ],
+        ]
+      },
+      {
+        id: 'old_cairo',
+        number: '06',
+        title: 'Old Cairo',
+        year: '2026',
+        location: 'Cairo, Egypt',
+        category: 'Architecture',
+        description:
+          'A quiet study of morning shadows, weathered plaster, and architectural thresholds before the city wakes.',
+        cover: 'old_cairo_images/oc-cover.jpg',
+        photos: [
+          [
+            {
+              id: 'oc01',
+              src: 'old_cairo_images/oc01.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'oc02',
+              src: 'old_cairo_images/oc02.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'oc03',
+              src: 'old_cairo_images/oc03.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'oc04',
+              src: 'old_cairo_images/oc04.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'oc05',
+              src: 'old_cairo_images/oc05.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'oc06',
+              src: 'old_cairo_images/oc06.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'oc07',
+              src: 'old_cairo_images/oc07.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            },
+            {
+              id: 'oc08',
+              src: 'old_cairo_images/oc08.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'oc09',
+              src: 'old_cairo_images/oc09.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            }
+          ],
+          [
+            {
+              id: 'oc10',
+              src: 'old_cairo_images/oc10.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'oc11',
+              src: 'old_cairo_images/oc11.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'oc12',
+              src: 'old_cairo_images/oc12.jpg',
+              title: '',
+              location: '',
+              meta: '50mm · f/4 · 1/250s',
+              category: ['Urban', 'Animals']
+            }
+          ],
+          [
+            {
+              id: 'oc13',
+              src: 'old_cairo_images/oc13.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'oc14',
+              src: 'old_cairo_images/oc14.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ],
+          [
+            {
+              id: 'oc15',
+              src: 'old_cairo_images/oc15.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            },
+            {
+              id: 'oc16',
+              src: 'old_cairo_images/oc16.jpg',
+              title: '',
+              location: '',
+              meta: '35mm · f/4 · 1/800s',
+              category: 'Architecture'
+            }
+          ]
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. APPLICATION STATE & HELPERS
+     * =========================================================================
+     */
+    const ALL_PHOTOS = PORTFOLIO_SERIES.flatMap((series) =>
+      series.photos.flat().map((photo) => {
+        // Use the photo's own category (string or array), or fall back to its series category
+        const rawCategory = photo.category ?? series.category;
+        const categories = (Array.isArray(rawCategory) ? rawCategory : [rawCategory])
+          .map((c) => String(c).trim())
+          .filter(Boolean);
+
+        return {
+          ...photo,
+          categories,
+          categoryLabel: categories.join(' · '),
+          seriesId: series.id,
+          seriesTitle: series.title
+        };
+      })
+    );
+
+    const state = {
+      view: 'series',          // 'series' | 'series-detail' | 'index' | 'about' | 'contact'
+      activeSeriesId: null,
+      indexFilter: 'All',
+      lightboxPhotos: [],
+      lightboxIndex: 0,
+      lightboxOpen: false
+    };
+
+    const appRoot = document.getElementById('app-root');
+
+    /**
+     * Generates a subtle stone-toned placeholder URL if an image fails to load.
+     */
+    function getFallbackUrl(title) {
+      const encoded = encodeURIComponent(title || 'Photograph');
+      return `https://placehold.co/1200x800/EFECE6/6E6A65?text=${encoded}`;
+    }
+
+    /**
+     * Updates active underline state on top navigation links.
+     */
+    function updateNavState() {
+      const navButtons = document.querySelectorAll('[data-nav]');
+      navButtons.forEach((btn) => {
+        const target = btn.getAttribute('data-nav');
+        const isSeriesActive =
+          target === 'series' && (state.view === 'series' || state.view === 'series-detail');
+        const isDirectActive = target === state.view;
+        btn.classList.toggle('active', isSeriesActive || isDirectActive);
+      });
+    }
+
+    /**
+     * Applies natural aspect-ratio flex weights to each justified row so
+     * mixed portrait + landscape photos align to the exact same height.
+     */
+    function syncJustifiedRowImage(img) {
+      if (!img || !img.naturalWidth || !img.naturalHeight) return;
+      const figure = img.closest('figure');
+      const row = img.closest('.photo-row');
+      if (!figure || !row) return;
+
+      const ratio = img.naturalWidth / img.naturalHeight;
+
+      if (row.classList.contains('row-single')) {
+        // Center single vertical photographs gently
+        figure.classList.toggle('is-portrait', ratio < 0.92);
+      } else {
+        // Proportional flex-grow ensures every photo in the row shares identical height
+        figure.style.flexGrow = ratio.toFixed(4);
+      }
+    }
+
+    function initJustifiedRows() {
+      const rowImgs = appRoot.querySelectorAll('.photo-row img');
+      rowImgs.forEach((img) => {
+        if (img.complete && img.naturalWidth > 0) {
+          syncJustifiedRowImage(img);
+        } else {
+          img.addEventListener('load', () => syncJustifiedRowImage(img), { once: true });
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 3. VIEW RENDERERS
+     * =========================================================================
+     */
+
+    /* --- A. SERIES HOME VIEW --- */
+    function renderSeriesHome() {
+      const cardsHtml = PORTFOLIO_SERIES.map((series) => {
+        const photoCount = series.photos.flat().length;
+        const fallback = getFallbackUrl(series.title);
+        return `
+          <article
+            class="group cursor-pointer"
+            data-open-series="${series.id}"
+            tabindex="0"
+            role="button"
+            aria-label="Open series ${series.title}"
+          >
+            <div class="photo-frame aspect-[3/2] mb-4">
+              <img
+                src="${series.cover}"
+                alt="${series.title}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='${fallback}';"
+                class="w-full h-full object-cover"
+              />
+            </div>
+
+            <div class="flex items-baseline justify-between gap-4">
+              <div class="flex items-baseline gap-3">
+                <span class="text-xs tracking-widest" style="color: var(--accent-sand);">${series.number}</span>
+                <h2 class="text-base sm:text-lg font-normal tracking-wide" style="color: var(--text-primary);">
+                  ${series.title}
+                </h2>
+              </div>
+              <span class="text-xs shrink-0" style="color: var(--text-secondary);">
+                ${series.year} &middot; ${photoCount} plates
+              </span>
+            </div>
+
+            <p class="mt-2 text-xs sm:text-sm leading-relaxed max-w-xl" style="color: var(--text-secondary);">
+              ${series.description}
+            </p>
+          </article>
+        `;
+      }).join('');
+
+      appRoot.innerHTML = `
+        <section class="fade-in">
+          <div class="max-w-2xl mb-14 sm:mb-20">
+            <p class="text-xs uppercase tracking-[0.2em] mb-4" style="color: var(--accent-sand);">
+              Selected Works
+            </p>
+            <h1 class="text-2xl sm:text-3xl font-light leading-snug tracking-tight" style="color: var(--text-primary);">
+              ${PHOTOGRAPHER_INFO.statement}
+            </h1>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16">
+            ${cardsHtml}
+          </div>
+        </section>
+      `;
+
+      // Bind series click & keyboard navigation
+      appRoot.querySelectorAll('[data-open-series]').forEach((card) => {
+        const open = () => {
+          state.activeSeriesId = card.getAttribute('data-open-series');
+          state.view = 'series-detail';
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    /* --- B. SERIES DETAIL VIEW (Flexible Justified Rows) --- */
+    function buildSeriesPhotoFigure(photo, flatIndex) {
+      const fallback = getFallbackUrl(photo.title);
+      return `
+        <figure
+          class="group cursor-pointer"
+          data-lightbox-index="${flatIndex}"
+          tabindex="0"
+          role="button"
+          aria-label="View ${photo.title} in full screen"
+        >
+          <div class="photo-frame">
+            <img
+              src="${photo.src}"
+              alt="${photo.title}"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='${fallback}';"
+            />
+          </div>
+          <figcaption class="mt-2.5 flex items-baseline justify-between gap-2 text-xs" style="color: var(--text-secondary);">
+            <span class="truncate" style="color: var(--text-primary);">${photo.title}</span>
+            <span class="shrink-0 opacity-75 hidden sm:inline">${photo.location || ''}</span>
+          </figcaption>
+        </figure>
+      `;
+    }
+
+    function renderSeriesDetail() {
+      const seriesIndex = PORTFOLIO_SERIES.findIndex((s) => s.id === state.activeSeriesId);
+      const series = PORTFOLIO_SERIES[seriesIndex];
+      if (!series) {
+        state.view = 'series';
+        render();
+        return;
+      }
+
+      const flatPhotos = series.photos.flat();
+      let runningIndex = 0;
+
+      const sequenceHtml = series.photos
+        .map((entry) => {
+          const rowPhotos = Array.isArray(entry) ? entry : [entry];
+          const count = rowPhotos.length;
+          const rowClass =
+            count === 1 ? 'row-single' : count >= 4 ? 'row-many' : 'row-group';
+
+          const figuresHtml = rowPhotos
+            .map((photo) => {
+              const idx = runningIndex++;
+              return buildSeriesPhotoFigure(photo, idx);
+            })
+            .join('');
+
+          return `<div class="photo-row ${rowClass}">${figuresHtml}</div>`;
+        })
+        .join('');
+
+      const nextSeries = PORTFOLIO_SERIES[(seriesIndex + 1) % PORTFOLIO_SERIES.length];
+
+      appRoot.innerHTML = `
+        <section class="fade-in">
+          <!-- Back Button -->
+          <button
+            type="button"
+            id="back-to-series"
+            class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.15em] mb-10 transition-opacity hover:opacity-60 focus:outline-none"
+            style="color: var(--text-secondary);"
+          >
+            &larr; All Series
+          </button>
+
+          <!-- Series Editorial Header -->
+          <header class="max-w-2xl mb-14 sm:mb-20">
+            <div class="flex items-center gap-3 text-xs tracking-widest uppercase mb-3" style="color: var(--accent-sand);">
+              <span>Series ${series.number}</span>
+              <span>&middot;</span>
+              <span>${series.location}</span>
+              <span>&middot;</span>
+              <span>${series.year}</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-light tracking-tight mb-4" style="color: var(--text-primary);">
+              ${series.title}
+            </h1>
+            <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+              ${series.description}
+            </p>
+          </header>
+
+          <!-- Justified Photo Sequence -->
+          <div class="series-sequence">
+            ${sequenceHtml}
+          </div>
+
+          <!-- Next Series Footer Link -->
+          <div class="mt-20 pt-10 border-t flex items-center justify-between" style="border-color: var(--border-subtle);">
+            <span class="text-xs uppercase tracking-widest" style="color: var(--text-secondary);">Next Series</span>
+            <button
+              type="button"
+              id="next-series-btn"
+              class="text-sm sm:text-base tracking-wide transition-opacity hover:opacity-65 focus:outline-none"
+              style="color: var(--text-primary);"
+            >
+              ${nextSeries.number} &mdash; ${nextSeries.title} &rarr;
+            </button>
+          </div>
+        </section>
+      `;
+
+      // Initialize justified aspect-ratio sizing
+      initJustifiedRows();
+
+      // Bind Back & Next Series
+      document.getElementById('back-to-series').addEventListener('click', () => {
+        state.view = 'series';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('next-series-btn').addEventListener('click', () => {
+        state.activeSeriesId = nextSeries.id;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Bind Lightbox on each photograph
+      appRoot.querySelectorAll('[data-lightbox-index]').forEach((fig) => {
+        const idx = Number(fig.getAttribute('data-lightbox-index'));
+        const open = () => openLightbox(flatPhotos, idx);
+        fig.addEventListener('click', open);
+        fig.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    /* --- C. INDEX VIEW (All Photos + Auto-Generated Category Filter Pills) --- */
+    function renderIndexView() {
+      // Automatically build filter pills from all unique photo/series categories
+      const uniqueCategories = Array.from(
+        new Set(ALL_PHOTOS.flatMap((p) => p.categories))
+      );
+      const categories = ['All', ...uniqueCategories];
+
+      if (!categories.includes(state.indexFilter)) {
+        state.indexFilter = 'All';
+      }
+
+      const filteredPhotos =
+        state.indexFilter === 'All'
+          ? ALL_PHOTOS
+          : ALL_PHOTOS.filter((p) => p.categories.includes(state.indexFilter));
+
+      const pillsHtml = categories
+        .map(
+          (cat) => `
+          <button
+            type="button"
+            data-filter="${cat}"
+            class="filter-pill px-4 py-1.5 rounded-full text-xs tracking-wide focus:outline-none ${
+              state.indexFilter === cat ? 'active' : ''
+            }"
+          >
+            ${cat}
+          </button>
+        `
+        )
+        .join('');
+
+      const gridHtml = filteredPhotos
+        .map((photo, idx) => {
+          const fallback = getFallbackUrl(photo.title);
+          return `
+            <figure
+              class="group cursor-pointer"
+              data-index-photo="${idx}"
+              tabindex="0"
+              role="button"
+              aria-label="View ${photo.title}"
+            >
+              <div class="photo-frame aspect-[4/3]">
+                <img
+                  src="${photo.src}"
+                  alt="${photo.title}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='${fallback}';"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+              <figcaption class="mt-2.5 flex items-baseline justify-between gap-2 text-xs" style="color: var(--text-secondary);">
+                <span class="truncate" style="color: var(--text-primary);">${photo.title}</span>
+                <span class="shrink-0 opacity-75">${photo.categoryLabel}</span>
+              </figcaption>
+            </figure>
+          `;
+        })
+        .join('');
+
+      appRoot.innerHTML = `
+        <section class="fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+            <div>
+              <p class="text-xs uppercase tracking-[0.2em] mb-3" style="color: var(--accent-sand);">Archive</p>
+              <h1 class="text-2xl sm:text-3xl font-light tracking-tight" style="color: var(--text-primary);">
+                Visual Index <span class="text-base ml-2" style="color: var(--text-secondary);">(${filteredPhotos.length})</span>
+              </h1>
+            </div>
+
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter photographs by category">
+              ${pillsHtml}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+            ${gridHtml}
+          </div>
+        </section>
+      `;
+
+      // Bind filter pills
+      appRoot.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.indexFilter = btn.getAttribute('data-filter');
+          renderIndexView();
+        });
+      });
+
+      // Bind lightbox
+      appRoot.querySelectorAll('[data-index-photo]').forEach((fig) => {
+        const idx = Number(fig.getAttribute('data-index-photo'));
+        const open = () => openLightbox(filteredPhotos, idx);
+        fig.addEventListener('click', open);
+        fig.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    /* --- D. ABOUT VIEW --- */
+    function renderAboutView() {
+      const fallback = getFallbackUrl(PHOTOGRAPHER_INFO.name);
+      const bioHtml = PHOTOGRAPHER_INFO.bio
+        .map((p) => `<p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">${p}</p>`)
+        .join('');
+
+      appRoot.innerHTML = `
+        <section class="fade-in grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
+          <div class="md:col-span-5">
+            <div class="photo-frame aspect-[4/5]">
+              <img
+                src="${PHOTOGRAPHER_INFO.portraitSrc}"
+                alt="${PHOTOGRAPHER_INFO.name}"
+                onerror="this.onerror=null;this.src='${fallback}';"
+                class="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div class="md:col-span-7 md:pl-6 space-y-6">
+            <p class="text-xs uppercase tracking-[0.2em]" style="color: var(--accent-sand);">About</p>
+            <h1 class="text-2xl sm:text-3xl font-light tracking-tight" style="color: var(--text-primary);">
+              ${PHOTOGRAPHER_INFO.name}
+            </h1>
+            <p class="text-xs uppercase tracking-widest" style="color: var(--text-secondary);">
+              Based in ${PHOTOGRAPHER_INFO.location}
+            </p>
+
+            <div class="space-y-4 pt-2">
+              ${bioHtml}
+            </div>
+
+            <div class="pt-6 border-t grid grid-cols-2 gap-6 text-xs" style="border-color: var(--border-subtle);">
+              <div>
+                <p class="uppercase tracking-widest mb-2" style="color: var(--accent-sand);">Focus</p>
+                <p style="color: var(--text-secondary);">Architecture, Urban Light, Documentary Series</p>
+              </div>
+              <div>
+                <p class="uppercase tracking-widest mb-2" style="color: var(--accent-sand);">Availability</p>
+                <p style="color: var(--text-secondary);">Commissions, Editorial &amp; Print Inquiries</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* --- E. CONTACT VIEW --- */
+    function renderContactView() {
+      appRoot.innerHTML = `
+        <section class="fade-in max-w-2xl">
+          <p class="text-xs uppercase tracking-[0.2em] mb-4" style="color: var(--accent-sand);">Contact</p>
+          <h1 class="text-2xl sm:text-3xl font-light tracking-tight mb-6" style="color: var(--text-primary);">
+            Inquiries, commissions, and print requests.
+          </h1>
+          <p class="text-sm sm:text-base leading-relaxed mb-10" style="color: var(--text-secondary);">
+            For architectural commissions, editorial assignments, or archival print editions, please reach out directly via email.
+          </p>
+
+          <div class="space-y-6 border-t pt-8" style="border-color: var(--border-subtle);">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-xs uppercase tracking-widest mb-1" style="color: var(--text-secondary);">Email</p>
+                <a
+                  href="mailto:${PHOTOGRAPHER_INFO.email}"
+                  class="text-base sm:text-lg underline decoration-[#8C7A6B]/50 underline-offset-4 hover:opacity-70 transition-opacity"
+                  style="color: var(--text-primary);"
+                >
+                  ${PHOTOGRAPHER_INFO.email}
+                </a>
+              </div>
+
+              <button
+                type="button"
+                id="copy-email-btn"
+                class="self-start sm:self-center px-4 py-2 rounded-full text-xs tracking-wide border transition-colors focus:outline-none"
+                style="border-color: var(--border-subtle); color: var(--text-primary);"
+              >
+                Copy Email
+              </button>
+            </div>
+
+            <div class="pt-4 flex flex-wrap gap-6 text-xs uppercase tracking-widest" style="color: var(--text-secondary);">
+              <a href="${PHOTOGRAPHER_INFO.instagramUrl}" target="_blank" rel="noopener noreferrer" class="hover:opacity-60 transition-opacity">
+                Instagram (${PHOTOGRAPHER_INFO.instagram}) &nearr;
+              </a>
+              <a href="${PHOTOGRAPHER_INFO.behanceUrl}" target="_blank" rel="noopener noreferrer" class="hover:opacity-60 transition-opacity">
+                Behance &nearr;
+              </a>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const copyBtn = document.getElementById('copy-email-btn');
+      copyBtn.addEventListener('click', () => {
+        try {
+          const tempInput = document.createElement('input');
+          tempInput.value = PHOTOGRAPHER_INFO.email;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy Email';
+          }, 2000);
+        } catch (err) {
+          copyBtn.textContent = PHOTOGRAPHER_INFO.email;
+        }
+      });
+    }
+
+    /**
+     * Master render router
+     */
+    function render() {
+      updateNavState();
+      if (state.view === 'series') {
+        renderSeriesHome();
+      } else if (state.view === 'series-detail') {
+        renderSeriesDetail();
+      } else if (state.view === 'index') {
+        renderIndexView();
+      } else if (state.view === 'about') {
+        renderAboutView();
+      } else if (state.view === 'contact') {
+        renderContactView();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. LIGHTBOX CONTROLLER (Keyboard + Touch Swipe)
+     * =========================================================================
+     */
+    const lightboxEl = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxMeta = document.getElementById('lightbox-meta');
+
+    function updateLightboxContent() {
+      const photos = state.lightboxPhotos;
+      if (!photos.length) return;
+      const photo = photos[state.lightboxIndex];
+      const fallback = getFallbackUrl(photo.title);
+
+      lightboxImg.onerror = () => {
+        lightboxImg.onerror = null;
+        lightboxImg.src = fallback;
+      };
+      lightboxImg.src = photo.src;
+      lightboxImg.alt = photo.title || 'Photograph';
+
+      const currentNum = String(state.lightboxIndex + 1).padStart(2, '0');
+      const totalNum = String(photos.length).padStart(2, '0');
+      lightboxCounter.textContent = `${currentNum} / ${totalNum}`;
+      lightboxTitle.textContent = photo.title || '';
+
+      const metaParts = [photo.location, photo.meta].filter(Boolean);
+      lightboxMeta.textContent = metaParts.join('  ·  ');
+    }
+
+    function openLightbox(photos, startIndex) {
+      state.lightboxPhotos = photos;
+      state.lightboxIndex = startIndex;
+      state.lightboxOpen = true;
+      updateLightboxContent();
+      lightboxEl.classList.remove('hidden-lightbox');
+      lightboxEl.classList.add('visible-lightbox');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      state.lightboxOpen = false;
+      lightboxEl.classList.add('hidden-lightbox');
+      lightboxEl.classList.remove('visible-lightbox');
+      document.body.style.overflow = '';
+    }
+
+    function stepLightbox(delta) {
+      if (!state.lightboxPhotos.length) return;
+      const len = state.lightboxPhotos.length;
+      state.lightboxIndex = (state.lightboxIndex + delta + len) % len;
+      updateLightboxContent();
+    }
+
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    document.getElementById('lightbox-prev').addEventListener('click', () => stepLightbox(-1));
+    document.getElementById('lightbox-next').addEventListener('click', () => stepLightbox(1));
+    document.getElementById('lightbox-prev-mobile').addEventListener('click', () => stepLightbox(-1));
+    document.getElementById('lightbox-next-mobile').addEventListener('click', () => stepLightbox(1));
+
+    // Close when clicking the dark backdrop outside the image/controls
+    lightboxEl.addEventListener('click', (e) => {
+      if (e.target === lightboxEl) closeLightbox();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (!state.lightboxOpen) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') stepLightbox(1);
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+    });
+
+    // Basic touch swipe support inside Lightbox
+    let touchStartX = 0;
+    lightboxEl.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    lightboxEl.addEventListener('touchend', (e) => {
+      const deltaX = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(deltaX) > 45) {
+        stepLightbox(deltaX < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    /**
+     * =========================================================================
+     * 5. NAVIGATION & INITIALIZATION
+     * =========================================================================
+     */
+    document.getElementById('brand-home-btn').addEventListener('click', () => {
+      state.view = 'series';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.querySelectorAll('[data-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.view = btn.getAttribute('data-nav');
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
